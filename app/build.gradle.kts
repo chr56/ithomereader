@@ -23,21 +23,10 @@ if (secretsConfigFile.exists()) {
 android {
     namespace = "me.ikirby.ithomereader"
 
+    buildToolsVersion = "37.0.0"
     compileSdk {
         version = release(37) {
             minorApiLevel = 0
-        }
-    }
-    buildToolsVersion = "37.0.0"
-
-    signingConfigs {
-        if (signingConfigFile.exists()) {
-            create("release") {
-                keyAlias = signingProperties["keyAlias"] as String
-                keyPassword = signingProperties["keyPassword"] as String
-                storeFile = file(signingProperties["storeFile"] as String)
-                storePassword = signingProperties["storePassword"] as String
-            }
         }
     }
 
@@ -53,6 +42,18 @@ android {
         resourceConfigurations += setOf("zh-rCN")
         versionNameSuffix = "-" + getGitHash(true)?.trim()
     }
+
+    signingConfigs {
+        if (signingConfigFile.exists()) {
+            create("release") {
+                keyAlias = signingProperties["keyAlias"] as String
+                keyPassword = signingProperties["keyPassword"] as String
+                storeFile = file(signingProperties["storeFile"] as String)
+                storePassword = signingProperties["storePassword"] as String
+            }
+        }
+    }
+
     buildTypes {
         named("release") {
             isMinifyEnabled = true
@@ -84,6 +85,11 @@ android {
             manifestPlaceholders += mapOf("updateUrl" to "")
         }
     }
+
+    buildFeatures {
+        viewBinding = true
+        buildConfig = true
+    }
     packaging {
         resources.pickFirsts.add("META-INF/atomicfu.kotlin_module")
         resources.excludes.add("META-INF/CHANGES")
@@ -91,34 +97,30 @@ android {
         resources.excludes.add("META-INF/LICENSE")
         resources.excludes.add("META-INF/*.version")
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_25
         targetCompatibility = JavaVersion.VERSION_25
     }
-    kotlin {
-        jvmToolchain(25)
-    }
-    buildFeatures {
-        viewBinding = true
-        buildConfig = true
-    }
+}
 
-    androidComponents {
+kotlin {
+    jvmToolchain(25)
+}
 
-        val moduleName = project.name
-        onVariants(selector().all()) { variant ->
-            // Rename
-            for (output in variant.outputs) {
-                val outputImpl = output as? com.android.build.api.variant.impl.VariantOutputImpl ?: continue
-                val origin = outputImpl.outputFileName.get()
-                val new = origin.replace(moduleName, "ITHomeReader-${output.versionName.get()}")
-                outputImpl.outputFileName.set(new)
-            }
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        // Rename
+        for (output in variant.outputs) {
+            val outputImpl = output as? com.android.build.api.variant.impl.VariantOutputImpl ?: continue
+            val origin = outputImpl.outputFileName.get()
+            val new = origin.replace(project.name, "ITHomeReader-${output.versionName.get()}")
+            outputImpl.outputFileName.set(new)
         }
+    }
 
-        onVariants(selector().withBuildType("release")) { variant ->
-            tasks.registerPublishTask("ITHomeReader", variant)
-        }
+    onVariants(selector().withBuildType("release")) { variant ->
+        tasks.registerPublishTask("ITHomeReader", variant)
     }
 }
 
