@@ -11,12 +11,12 @@ versionChecker = "0.53.0"
 
 ## Libraries
 #### Jetpack Start
-core-ktx = "1.19.0"
+core-ktx = "1.19.1"
 appcompat = "1.8.0"
 activity = "1.13.0"
-fragment = "1.9.0"
-lifecycle = "2.11.0"
-annotation = "1.10.0"
+fragment = "1.9.1"
+lifecycle = "2.11.1"
+annotation = "1.11.0"
 preference = "1.2.1"
 recyclerview = "1.4.0"
 viewpager = "1.1.0"
@@ -25,15 +25,15 @@ constraintlayout = "2.2.1"
 percentlayout = "1.0.0"
 swiperefreshlayout = "1.2.0"
 media = "1.7.1"
-media3 = "1.10.1"
+media3 = "1.11.1"
 browser = "1.9.0"
 cardview = "1.0.0"
 palette = "1.0.0"
-compose = "1.11.4"
+compose = "1.13.1"
 datastore = "1.1.7"
 documentfile = "1.1.0"
 material = "1.12.0"
-room = "2.8.4"
+room = "2.8.5"
 #### Jetpack End
 
 
@@ -106,10 +106,11 @@ androidx-datastore-preferences-core = { group = "androidx.datastore", name = "da
 androidx-datastore-core = { group = "androidx.datastore", name = "datastore-core", version.ref = "datastore" }
 
 #
-# Exoplayer3 (Media3)
+# Media3 / Exoplayer3
 #
 
-androidx-media3-common = { group = "androidx.media3", name = "media3-common", version.ref = "media3" }
+androidx-media3-common = { group = "androidx.media3", name = "media3-common-ktx", version.ref = "media3" }
+androidx-media3-session = { group = "androidx.media3", name = "media3-session", version.ref = "media3" }
 androidx-media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
 
 
@@ -205,7 +206,8 @@ androidx-room = [
 
 androidx-media3 =[
     "androidx-media3-common",
-    "androidx-media3-exoplayer"
+    "androidx-media3-session",
+    "androidx-media3-exoplayer",
 ]
 
 # Test
@@ -239,4 +241,4 @@ kotlin-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 
 versionChecker = { id = "com.github.ben-manes.versions", version.ref = "versionChecker" }
 
-artifactsRelease = { id = "io.github.chr56.tools.release", version = "0.1.5" }
+artifactsRelease = { id = "io.github.chr56.tools.release", version = "0.2.0" }
