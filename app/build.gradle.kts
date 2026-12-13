@@ -39,8 +39,11 @@ android {
         versionCode = 194
         versionName = "5.3.2-dev2"
 
-        resourceConfigurations += setOf("zh-rCN")
-        versionNameSuffix = "-" + getGitHash(true)?.trim()
+        androidResources {
+            @Suppress("UnstableApiUsage")
+            localeFilters += setOf("zh-rCN")
+        }
+        versionNameSuffix = "-" + providers.getGitHash(true)?.trim()
     }
 
     signingConfigs {
