@@ -42,20 +42,7 @@ fun canHandleURL(url: String): Boolean {
 fun convertUrl(url: String): String? =
     try {
         regex.replace(url) {
-            val id = it.groupValues[1]
-
-            val parts = buildList {
-                var end = id.length
-                while (end > 0) {
-                    val start = (end - 3).coerceAtLeast(0)
-                    add(id.substring(start, end))
-                    end = start
-                }
-            }.asReversed()
-
-            val segments = if (parts.size >= 3) parts else List(3 - parts.size) { "0" } + parts
-
-            "https://www.ithome.com/${segments.joinToString("/")}.htm"
+            buildDesktopUrl(it.groupValues[1]) ?: it.value
         }
     } catch (e: Exception) {
         Logger.e("Parser", "Failed to parse $url", e)
@@ -63,6 +50,32 @@ fun convertUrl(url: String): String? =
     }
 
 private val regex by lazy(LazyThreadSafetyMode.PUBLICATION) { Regex("""\D*/(\d+)\.htm$""") }
+
+private const val GROUP_SIZE = 3
+private const val MIN_GROUP_COUNT = 3
+private const val MAX_ID_LENGTH = 18
+private const val HOSTNAME = "www.ithome.com"
+
+private fun buildDesktopUrl(id: String): String? {
+    if (id.isEmpty() || id.length > MAX_ID_LENGTH) return null
+
+    val groupCount = (id.length + GROUP_SIZE - 1) / GROUP_SIZE
+    val padCount = (MIN_GROUP_COUNT - groupCount).coerceAtLeast(0)
+
+    val url = StringBuilder(31 + id.length + GROUP_SIZE)
+    url.append("https://$HOSTNAME/")
+    repeat(padCount) { url.append("0/") }
+
+    val firstLen = id.length - (groupCount - 1) * GROUP_SIZE
+    url.append(id, 0, firstLen)
+
+    var i = firstLen
+    while (i < id.length) {
+        url.append('/').append(id, i, i + GROUP_SIZE)
+        i += GROUP_SIZE
+    }
+    return url.append(".htm").toString()
+}
 
 fun shouldEnableNightMode(startTime: String?, endTime: String?): Boolean {
     if (startTime == null || endTime == null) return false
