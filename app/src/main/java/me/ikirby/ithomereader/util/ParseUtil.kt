@@ -36,20 +36,33 @@ fun canHandleURL(url: String): Boolean {
 /**
  * convert mobile url to desktop url
  *
- * www.ithome.com/0/???/???.htm
- * m.ithome.com/html/??????.htm
+ * www.ithome.com/?/???/???.htm
+ * m.ithome.com/html/???????.htm
  */
 fun convertUrl(url: String): String? =
     try {
         regex.replace(url) {
-            "https://www.ithome.com/0/${it.groupValues[1]}/${it.groupValues[2]}.htm"
+            val id = it.groupValues[1]
+
+            val parts = buildList {
+                var end = id.length
+                while (end > 0) {
+                    val start = (end - 3).coerceAtLeast(0)
+                    add(id.substring(start, end))
+                    end = start
+                }
+            }.asReversed()
+
+            val segments = if (parts.size >= 3) parts else List(3 - parts.size) { "0" } + parts
+
+            "https://www.ithome.com/${segments.joinToString("/")}.htm"
         }
     } catch (e: Exception) {
         Logger.e("Parser", "Failed to parse $url", e)
         null
     }
 
-val regex by lazy(LazyThreadSafetyMode.PUBLICATION) { Regex("""\D*/(\d\d\d)(\d*)\.htm""") }
+private val regex by lazy(LazyThreadSafetyMode.PUBLICATION) { Regex("""\D*/(\d+)\.htm$""") }
 
 fun shouldEnableNightMode(startTime: String?, endTime: String?): Boolean {
     if (startTime == null || endTime == null) return false
