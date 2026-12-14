@@ -62,18 +62,19 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("release")
+            if (signingConfigFile.exists()) signingConfig = signingConfigs.getByName("release")
         }
         named("debug") {
             applicationIdSuffix = ".debug"
         }
         create("RC") {
+            applicationIdSuffix = ".rc"
+            versionNameSuffix = "-rc"
+
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("release")
-            applicationIdSuffix = ".rc"
-            versionNameSuffix = "-rc"
+            if (signingConfigFile.exists()) signingConfig = signingConfigs.getByName("release")
         }
     }
     flavorDimensions += listOf("update")
