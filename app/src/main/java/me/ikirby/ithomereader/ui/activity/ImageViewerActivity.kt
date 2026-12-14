@@ -72,6 +72,12 @@ class ImageViewerActivity : AppCompatActivity() {
     private lateinit var fadeOutAnim: Animation
     private lateinit var fadeInAnim: Animation
 
+    private var imageMenuInitialTopMargin = 0
+    private var imageMenuInitialEndMargin = 0
+    private var countIndicatorInitialStartMargin = 0
+    private var countIndicatorInitialEndMargin = 0
+    private var countIndicatorInitialBottomMargin = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
@@ -106,13 +112,31 @@ class ImageViewerActivity : AppCompatActivity() {
     }
 
     private fun setupWindowsInsets() {
+        val menuParams = binding.imageMenuBtn.layoutParams as ViewGroup.MarginLayoutParams
+        imageMenuInitialTopMargin = menuParams.topMargin
+        imageMenuInitialEndMargin = menuParams.marginEnd
+
+        val countParams = binding.countIndicator.layoutParams as ViewGroup.MarginLayoutParams
+        countIndicatorInitialStartMargin = countParams.marginStart
+        countIndicatorInitialEndMargin = countParams.marginEnd
+        countIndicatorInitialBottomMargin = countParams.bottomMargin
+
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val insets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val isRtl = view.layoutDirection == View.LAYOUT_DIRECTION_RTL
+            val startInset = if (isRtl) insets.right else insets.left
+            val endInset = if (isRtl) insets.left else insets.right
+
             binding.countIndicator.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                bottomMargin = insets.bottom
+                marginStart = countIndicatorInitialStartMargin + startInset
+                marginEnd = countIndicatorInitialEndMargin + endInset
+                bottomMargin = countIndicatorInitialBottomMargin + insets.bottom
             }
             binding.imageMenuBtn.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                topMargin = insets.top
+                topMargin = imageMenuInitialTopMargin + insets.top
+                marginEnd = imageMenuInitialEndMargin + endInset
             }
             hidden = !windowInsets.isVisible(WindowInsetsCompat.Type.systemBars())
             windowInsets

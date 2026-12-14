@@ -11,6 +11,7 @@ import android.text.SpannableString
 import android.text.style.ForegroundColorSpan
 import android.view.GestureDetector
 import android.view.MotionEvent
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import kotlinx.coroutines.CoroutineScope
@@ -19,6 +20,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelChildren
 import me.ikirby.ithomereader.*
 import me.ikirby.ithomereader.BaseApplication.Companion.preferences
+import me.ikirby.ithomereader.ui.util.applyContentWindowInsets
 import me.ikirby.ithomereader.util.shouldEnableNightMode
 import kotlin.coroutines.CoroutineContext
 import kotlin.math.abs
@@ -33,6 +35,7 @@ open class BaseActivity : AppCompatActivity(), CoroutineScope {
         get() = Dispatchers.Main + job
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
         isGestureEnabled = BaseApplication.isGestureEnabled
@@ -51,6 +54,11 @@ open class BaseActivity : AppCompatActivity(), CoroutineScope {
 
         updateTaskDescription()
         initView()
+    }
+
+    override fun onPostCreate(savedInstanceState: Bundle?) {
+        super.onPostCreate(savedInstanceState)
+        applyContentWindowInsets(findViewById(android.R.id.content))
     }
 
     protected open fun initView() {}
