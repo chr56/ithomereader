@@ -27,7 +27,7 @@ class ExampleUnitTest {
     @Test
     fun testCommentContentResponse() {
         val commentContentResponse = runBlocking {
-            Api.api.commentApi.getCommentContent(encryptString("53815721")!!)
+            Api.api.commentApi.getCommentContent(encryptString("53815721")!!, APP_VER)
         }
 
         println(commentContentResponse.content.commentContentList)
