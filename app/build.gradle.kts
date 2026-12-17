@@ -36,8 +36,8 @@ android {
         minSdk = 23
         targetSdk = 37
 
-        versionCode = 194
-        versionName = "5.3.2-dev3"
+        versionCode = 195
+        versionName = "5.4.0"
 
         androidResources {
             @Suppress("UnstableApiUsage")
