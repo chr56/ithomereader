@@ -34,7 +34,7 @@ android {
         applicationId = "me.ikirby.ithomereader"
 
         minSdk = 23
-        targetSdk = 36
+        targetSdk = 37
 
         versionCode = 194
         versionName = "5.3.2-dev3"
